@@ -1,7 +1,7 @@
 import java.io.*;
 import java.util.concurrent.Callable;
 
-class FileProcessor implements Callable<OutputFormat> {
+public class FileProcessor implements Callable<OutputFormat> {
 
     private File file;
 
@@ -12,22 +12,28 @@ class FileProcessor implements Callable<OutputFormat> {
     @Override
     public OutputFormat call() throws Exception {
 
-        int lineCount = 0;
-        int wordCount = 0;
+        int lines = 0;
+        int words = 0;
+
+        if (file.length() == 0) {
+            return new OutputFormat(file.getName(), 0, 0);
+        }
 
         BufferedReader reader = new BufferedReader(new FileReader(file));
+
         String line;
 
         while ((line = reader.readLine()) != null) {
-            lineCount++;
+
+            lines++;
 
             if (!line.trim().isEmpty()) {
-                wordCount += line.trim().split("\\s+").length;
+                words += line.trim().split("\\s+").length;
             }
         }
 
         reader.close();
 
-        return new OutputFormat(file.getName(), lineCount, wordCount);
+        return new OutputFormat(file.getName(), lines, words);
     }
 }

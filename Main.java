@@ -7,6 +7,10 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         String directoryPath = "files";
+
+        // Generate files automatically
+        FileGenerator.generateFiles(directoryPath, 5);
+
         File folder = new File(directoryPath);
 
         File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt"));
@@ -16,24 +20,50 @@ public class Main {
             return;
         }
 
-        // RUN WITH 1 THREAD
-        runProcessing(files, 1);
+        System.out.println("===== SINGLE THREAD EXECUTION =====");
+        runSingleThread(files);
 
-        System.out.println("\n--------------------------------\n");
+        System.out.println("\n===================================\n");
 
-        // RUN WITH 4 THREADS
-        runProcessing(files, 4);
+        System.out.println("===== PARALLEL EXECUTION (4 THREADS) =====");
+        runParallel(files, 4);
     }
 
-    public static void runProcessing(File[] files, int threadCount) throws Exception {
+    // SINGLE THREAD LOGIC
+    public static void runSingleThread(File[] files) throws Exception {
+
+        long start = System.currentTimeMillis();
+
+        int totalLines = 0;
+        int totalWords = 0;
+
+        for (File file : files) {
+
+            FileProcessor processor = new FileProcessor(file);
+            OutputFormat result = processor.call();
+
+            System.out.println("File: " + result.FileName);
+            System.out.println("Lines: " + result.LineCount);
+            System.out.println("Words: " + result.WordCount);
+            System.out.println();
+
+            totalLines += result.LineCount;
+            totalWords += result.WordCount;
+        }
+
+        long end = System.currentTimeMillis();
+
+        printSummary(files.length, totalLines, totalWords, end - start);
+    }
+
+    // PARALLEL PROCESSING
+    public static void runParallel(File[] files, int threadCount) throws Exception {
 
         long start = System.currentTimeMillis();
 
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         List<Future<OutputFormat>> futures = new ArrayList<>();
-
-        System.out.println("Processing using " + threadCount + " thread(s)...\n");
 
         for (File file : files) {
             futures.add(executor.submit(new FileProcessor(file)));
@@ -59,11 +89,16 @@ public class Main {
 
         long end = System.currentTimeMillis();
 
+        printSummary(files.length, totalLines, totalWords, end - start);
+    }
+
+    public static void printSummary(int totalFiles, int lines, int words, long time) {
+
         System.out.println("Summary");
         System.out.println("-----------------------");
-        System.out.println("Total Files: " + files.length);
-        System.out.println("Total Lines: " + totalLines);
-        System.out.println("Total Words: " + totalWords);
-        System.out.println("Execution Time: " + (end - start) + " ms");
+        System.out.println("Total Files: " + totalFiles);
+        System.out.println("Total Lines: " + lines);
+        System.out.println("Total Words: " + words);
+        System.out.println("Execution Time: " + time + " ms");
     }
 }

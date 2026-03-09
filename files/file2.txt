@@ -1,2 +1,3 @@
-Spring Boot is widely used
-Security is important
+This is file 2.
+Line 2: Sample content.
+Line 3: More sample text.
