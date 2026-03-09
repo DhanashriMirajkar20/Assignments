@@ -17,8 +17,6 @@ public class FileGenerator {
         System.out.println("Files generated successfully.");
     }
 
-   
-
     public static void generateFiles(String directoryPath, int count) {
         File directory = new File(directoryPath);
         if (!directory.exists()) {
